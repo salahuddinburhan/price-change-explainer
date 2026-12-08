@@ -1,8 +1,8 @@
 # Price Change Explainer
 
-Salahuddin Burhan · Capstone 1, Scenario 1 · MIT
+Procurement can answer a distributor's price question from the SAP exports and the Excel workbooks the item manager already maintains. Every reason in the explanation is quoted from a supplier remark and traced to its source file, sheet, and row.
 
-Procurement can answer a distributor's price question from the SAP exports and the Excel workbooks the item manager already maintains.
+Capstone 1, Scenario 1 · by **Salahuddin Burhan** · MIT licence · Python 3.11+ · FastAPI · SQLite
 
 ## Which scenario fits you?
 
