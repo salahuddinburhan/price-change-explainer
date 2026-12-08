@@ -73,11 +73,11 @@ One run for product 200009 on the full 12-product course dataset, using Python's
 | Check sources and prepare reply | 5 | 5 estimated |
 | **Total** | **105 estimated** | **5.013 estimated, including measured computation** |
 
-Estimated saving is about 100 minutes (95%). To measure human savings, start when the analyst receives the question and stop when the checked reply is ready. Include opening the app, selecting the product, reading the warnings and verifying the cited rows. Live provider latency is pending.
+Estimated saving is about 100 minutes (95%). To measure human savings, start when the analyst receives the question and stop when the checked reply is ready. Include opening the app, selecting the product, reading the warnings and verifying the cited rows. Measured live median AI latency on the 12-question evaluation is **28.5 s** (`gpt-6-luna`) and **29.4 s** (`gpt-5.6-luna`).
 
 ## Evaluation and cost
 
-The [held-out evaluation](submission/evaluation.md) covers blank remarks, conflicting evidence and injection. [Cost assumptions](submission/cost_estimate.md) give per-question and monthly estimates. Paid model scores and provider-reported token counts are pending.
+The [held-out evaluation](submission/evaluation.md) covers blank remarks, conflicting evidence and injection across 12 questions (`gpt-6-luna` passed **12/12**, `gpt-5.6-luna` passed **11/12**, **0** made-up reasons shown). [Cost estimate](submission/cost_estimate.md) is checked against [`logs/runs.jsonl`](logs/runs.jsonl): **$0.00296/question** ($0.12/month at 40 questions) with `gpt-6-luna`.
 
 ## Security and limits
 
