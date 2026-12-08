@@ -84,31 +84,37 @@ def _from_sql(df: pd.DataFrame, kinds: dict) -> pd.DataFrame:
 def save(ds: Dataset, path: Path, fp: str) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.unlink(missing_ok=True)
-    with sqlite3.connect(tmp) as con:
-        kinds = {}
-        for name in Dataset.TABLES:
-            df, k = _to_sql(getattr(ds, name))
-            kinds[name] = k
-            df.to_sql(name, con, index=False)
-        con.execute("CREATE TABLE _meta (key TEXT PRIMARY KEY, value TEXT)")
-        con.executemany("INSERT INTO _meta VALUES (?, ?)",
-                        [("fingerprint", fp), ("schema", SCHEMA_VERSION), ("kinds", json.dumps(kinds)),
-                         ("meta", json.dumps(ds.meta))])
+    con = sqlite3.connect(tmp)
+    try:
+        with con:
+            kinds = {}
+            for name in Dataset.TABLES:
+                df, k = _to_sql(getattr(ds, name))
+                kinds[name] = k
+                df.to_sql(name, con, index=False)
+            con.execute("CREATE TABLE _meta (key TEXT PRIMARY KEY, value TEXT)")
+            con.executemany("INSERT INTO _meta VALUES (?, ?)",
+                            [("fingerprint", fp), ("schema", SCHEMA_VERSION), ("kinds", json.dumps(kinds)),
+                             ("meta", json.dumps(ds.meta))])
+    finally:
+        con.close()
     tmp.replace(path)
 
 
 def load(path: Path, fp: str) -> Dataset | None:
     if not path.is_file():
         return None
+    con = sqlite3.connect(path)
     try:
-        with sqlite3.connect(path) as con:
-            meta = dict(con.execute("SELECT key, value FROM _meta").fetchall())
-            if meta.get("fingerprint") != fp or meta.get("schema") != SCHEMA_VERSION:
-                return None
-            kinds = json.loads(meta["kinds"])
-            tables = {n: _from_sql(pd.read_sql(f'SELECT * FROM "{n}"', con), kinds[n]) for n in Dataset.TABLES}
+        meta = dict(con.execute("SELECT key, value FROM _meta").fetchall())
+        if meta.get("fingerprint") != fp or meta.get("schema") != SCHEMA_VERSION:
+            return None
+        kinds = json.loads(meta["kinds"])
+        tables = {n: _from_sql(pd.read_sql(f'SELECT * FROM "{n}"', con), kinds[n]) for n in Dataset.TABLES}
     except (sqlite3.Error, KeyError, ValueError):
         return None
+    finally:
+        con.close()
     return Dataset(**tables, meta=json.loads(meta["meta"]))
 
 

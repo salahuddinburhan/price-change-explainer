@@ -2,7 +2,21 @@
 
 Salahuddin Burhan · Capstone 1, Scenario 1 · MIT
 
-Procurement can answer a distributor's price question from the SAP exports and the Excel workbooks the item manager already maintains. Use this version while suppliers send prices by email. Companies ready for supplier sign-in and approval can use [Scenario 2](https://github.com/salahuddinburhan/price-change-explainer-extended).
+Procurement can answer a distributor's price question from the SAP exports and the Excel workbooks the item manager already maintains.
+
+## Which scenario fits you?
+
+This is **Scenario 1**: the company does not change how it works. Suppliers keep emailing prices and the item manager keeps the Excel price lists, and this tool finds the reasons behind a price change.
+If your company is **ready to adopt a new supplier price submission system**, go to [Price change explainer extended](https://github.com/salahuddinburhan/price-change-explainer-extended) (Scenario 2).
+
+## Problem
+
+When a finished product's material cost rises, distributors ask procurement why. Today an analyst must download the new BOM from SAP, compare it by hand against last year's `Old Product Bom` Excel sheets, identify which of the 15–20 items changed, and open each item's Excel price list to read dated 2026 supplier remarks—taking roughly 105 minutes per product. This tool automates the cleaning, comparison, and source-traced explanation so procurement gets a verified answer in minutes.
+
+## What it does
+
+- **Built and working:** Read-only ingestion of SAP CSV/SE16 exports, Excel price lists (layouts A–D), and `Old Product Bom` sheets; supplier alias matching; exact decimal BOM re-costing and old-vs-new comparison; 2026 remark filtering (keeping 2027 quotes separate); optional OpenAI explanation with deterministic fallback and strict quote/source citation verification; local FastAPI web UI with first-run setup pop-up and Windows installer build.
+- **Designed only:** Multi-user server deployment, supplier login/approval workflow, and live SAP write-back (covered in Scenario 2).
 
 ## Install and use
 
@@ -21,6 +35,17 @@ PYTHONPATH=src .venv/bin/python -m pce
 ```
 
 On Windows PowerShell, use `py -m venv .venv`, then `.venv\Scripts\pip install -r requirements-dev.txt`, set `$env:PYTHONPATH="src"` and run `.venv\Scripts\python -m pce`. The app opens its local address in the browser. See [DEVELOPING.md](DEVELOPING.md) for tests, samples and installer builds.
+
+**Sample data:** `sample_data/` contains 3 fictional products (`200005 BLENDER 1.5L`, `200009 TOASTER 2-SLICE`, `200012 SLOW COOKER 3.5L`). Ask about **200009 TOASTER 2-SLICE** first.
+
+## Example
+
+Question: *"Why did 200009 TOASTER 2-SLICE cost more than last year?"* (on `sample_data/`):
+
+- **Summary:** The material cost of `200009 TOASTER 2-SLICE` rose from **RM 45.9105** to **RM 47.5909**, a change of **RM +1.6804 (+3.66%)**. Biggest drivers: `ALUMINIUM DIECAST BASE` (+0.8732), `ALUMINIUM HEAT PLATE` (+0.7284), `COPPER HEATING COIL 1500W` (-0.6018); 2 changed items have `no reason recorded`.
+- **Sample cited reasons:**
+  - `100010` · PERKASA INDUSTRIES SDN BHD: `"Metal raw material cost increase"` — `PriceList_100010_ALUMINIUM_DIECAST_BASE.xlsx`, sheet `PRICE LIST`, row `27`
+  - `100010` · HAMBURG PRAEZISION MOTOREN GMBH: `"alu ingot cost up"` (row `20`) and `"Aluminium price increase"` (row `25`) — `PriceList_100010_ALUMINIUM_DIECAST_BASE.xlsx`, sheet `PRICE LIST`
 
 ## Live demonstration
 
