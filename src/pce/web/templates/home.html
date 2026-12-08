@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Why did a product's cost change?</h1>
+<p class="lead">Pick a product. You get the items that changed, how much each one added, and the suppliers' reasons with the file, sheet and row they come from.</p>
+<form class="pick" action="/go" method="get" id="pick">
+  <label for="pid">Product</label>
+  <select id="pid" name="pid" required>
+    {% for p in products %}<option value="{{ p.product_id }}"{% if not p.has_old_bom %} disabled{% endif %}>{{ p.product_id }} {{ p.product_desc }}{% if not p.has_old_bom %} (no old BOM){% endif %}</option>{% endfor %}
+  </select>
+  <button type="submit">Explain</button>
+</form>
+<section class="status">
+  <h2>Data status</h2>
+  <dl>
+    <dt>Data</dt><dd>{% if sample %}Sample data (3 products){% else %}{{ meta.export_dir }}<br>{{ meta.company_dir }}{% endif %}</dd>
+    <dt>Files loaded</dt><dd>6 SAP exports, {{ meta.price_list_files }} price lists, {{ meta.old_bom_files }} old product BOMs</dd>
+    <dt>Costing date</dt><dd>{{ meta.costing_date }} (from the SAP costed BOM)</dd>
+    <dt>Data issues</dt><dd><a href="/issues">{{ issues }} found</a>{% for k, v in sev.items() %} · {{ v }} {{ k }}{% endfor %}</dd>
+    <dt>AI</dt><dd>{% if has_key %}{{ settings.llm_model }} (key {{ settings.llm_api_key }}){% else %}off: answers are made without AI. <a href="/settings">Add a key</a>{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}

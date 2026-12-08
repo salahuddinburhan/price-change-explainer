@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="setup">
+<h1>{% if first_run %}Welcome — set up in two steps{% else %}Settings{% endif %}</h1>
+<form id="setup" autocomplete="off">
+  <fieldset>
+    <legend>1. AI key</legend>
+    <p class="muted">The key is saved only on this computer. Without a key the tool still works; answers are then made without AI.</p>
+    <label for="api_key">API key {% if settings.llm_api_key %}<span class="muted">(saved: {{ settings.llm_api_key }}; leave blank to keep it)</span>{% endif %}</label>
+    <div class="row">
+      <input type="password" id="api_key" name="api_key" placeholder="paste your key" spellcheck="false">
+      <button type="button" id="test-key">Test key</button>
+    </div>
+    <p id="key-msg" class="msg" role="status"></p>
+    <details>
+      <summary>Advanced</summary>
+      <label for="model">Model</label>
+      <select id="model" name="model">{% for m in models %}<option{% if m == settings.llm_model %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    </details>
+    <label class="check"><input type="checkbox" name="skip_ai" id="skip_ai"> Continue without AI for now</label>
+  </fieldset>
+  <fieldset>
+    <legend>2. Data folders</legend>
+    <label class="check"><input type="checkbox" name="use_sample" id="use_sample"{% if settings.use_sample %} checked{% endif %}> Use sample data (3 products) to try the tool</label>
+    <div id="folders">
+      <label for="export_dir">SAP export folder <span class="muted">(where SAP EXPORT writes the 6 files)</span></label>
+      <div class="row"><input id="export_dir" name="export_dir" value="{{ settings.export_dir }}" spellcheck="false"><button type="button" class="browse" data-for="export_dir">Browse…</button></div>
+      <label for="company_dir">Company files folder <span class="muted">(holds 'price_lists' and 'Old Product Bom')</span></label>
+      <div class="row"><input id="company_dir" name="company_dir" value="{{ settings.company_dir }}" spellcheck="false"><button type="button" class="browse" data-for="company_dir">Browse…</button></div>
+    </div>
+    <button type="button" id="check-folders">Check folders</button>
+    <p id="folder-msg" class="msg" role="status"></p>
+  </fieldset>
+  <input type="hidden" name="key_tested" id="key_tested" value="">
+  <input type="hidden" name="has_saved_key" id="has_saved_key" value="{{ '1' if has_key else '' }}">
+  <p id="save-msg" class="msg" role="status"></p>
+  <button type="submit" id="save" class="primary" disabled>Save and start</button>
+</form>
+</div>
+{% endblock %}

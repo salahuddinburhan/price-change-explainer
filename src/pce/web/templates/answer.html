@@ -1,0 +1,52 @@
+<h2>Why it changed</h2>
+{% if ans.mode == 'fallback' %}
+<div class="banner info"><strong>Answer generated without AI.</strong> {{ ans.fallback_reason }} The remarks below are grouped by keyword and shown exactly as written.</div>
+{% endif %}
+<p class="summary">{{ ans.summary }}</p>
+{% for t in ans.themes %}
+<div class="theme">
+  <h3>{{ t.theme|capitalize }}</h3>
+  {% if ans.mode == 'ai' and not t.quotes[0].added_by_code %}<p>{{ t.explanation }}</p>{% elif t.quotes and t.quotes[0].added_by_code and ans.mode == 'ai' %}<p class="muted">{{ t.explanation }}</p>{% endif %}
+  <ul class="quotes">
+  {% for q in t.quotes %}
+    <li><span class="item">{{ q.item_id }} {{ q.item_name }}</span> · {{ q.supplier }}: <q>{{ q.quote }}</q>
+      <a class="src" href="/source/{{ pid }}/{{ q.source_id }}" title="{{ q.ref }}">📄 {{ q.source_id }}</a>
+      <span class="ref">{{ q.ref }}</span></li>
+  {% endfor %}
+  </ul>
+</div>
+{% else %}
+<p>No supplier remark explains these changes.</p>
+{% endfor %}
+
+{% if ans.fx_notes %}
+<div class="box fx">
+  <h3>Exchange-rate effects <span class="muted">(calculated from SAP rates, not a supplier remark)</span></h3>
+  <ul>{% for n in ans.fx_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="box unexplained">
+  <h3>Unexplained</h3>
+  {% if ans.unexplained %}
+  <ul>{% for u in ans.unexplained %}<li>{{ u.item_id }} {{ u.item_name }}: <strong>{{ u.note }}</strong></li>{% endfor %}</ul>
+  {% else %}<p>Every changed item has at least one supplier remark.</p>{% endif %}
+</div>
+
+<div class="box warnings">
+  <h3>Data warnings</h3>
+  {% if ans.warnings %}<ul>{% for w in ans.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% else %}<p>None for this product.</p>{% endif %}
+</div>
+
+{% if ans.unverified %}
+<details class="box unverified">
+  <summary>Removed by the checker ({{ ans.unverified|length }}), marked unverified</summary>
+  <ul>{% for u in ans.unverified %}<li>{{ u }}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+
+<p class="meta muted">
+  {% if ans.mode == 'ai' %}{{ ans.model }} · {{ ans.prompt_version }} · {{ ans.latency_ms }} ms · {{ ans.input_tokens }} in / {{ ans.output_tokens }} out tokens{% if ans.cost_usd is not none %} · ${{ '%.4f'|format(ans.cost_usd) }}{% endif %}{% else %}No AI used{% endif %}
+  {% if ans.run_id %} · run {{ ans.run_id }}{% endif %}
+  · <a href="/product/{{ pid }}/answer?fresh=1" class="regen" data-target="answer">Generate again</a>
+</p>

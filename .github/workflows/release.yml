@@ -1,0 +1,73 @@
+# Builds, smoke-tests and publishes the Windows installer when a v* tag is pushed (task 2.13).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 1. Set up Python and install the requirements
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+
+      - name: Tests (fake LLM, sample data, no key)
+        run: python -m pytest -q
+        env:
+          PYTHONUTF8: "1"
+
+      - name: 2. Build with PyInstaller
+        run: pyinstaller installer/pce.spec --noconfirm --distpath dist --workpath build
+
+      - name: 3. Install Inno Setup and compile the installer
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          if (-not ($version -match '^\d')) { $version = "0.0.0" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\PriceChangeExplainer.iss
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: 4. Install silently and check the app answers on 127.0.0.1
+        shell: pwsh
+        run: |
+          $setup = "dist\PriceChangeExplainer-Setup-$env:VERSION.exe"
+          Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\PriceChangeExplainer\PriceChangeExplainer.exe"
+          if (-not (Test-Path $exe)) { throw "not installed: $exe" }
+          $env:USE_SAMPLE = "true"
+          $p = Start-Process -FilePath $exe -ArgumentList "--no-browser","--no-window","--port","8765" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 2
+            try {
+              $h = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/health -TimeoutSec 5
+              if ($h.StatusCode -eq 200) { $ok = $true; break }
+            } catch {}
+          }
+          if (-not $ok) { Stop-Process -Id $p.Id -Force; throw "app did not answer on 127.0.0.1:8765" }
+          $page = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/product/200012 -TimeoutSec 30
+          if ($page.Content -notmatch "5.0906") { Stop-Process -Id $p.Id -Force; throw "sample product page is wrong" }
+          Write-Host "smoke test passed"
+          Stop-Process -Id $p.Id -Force
+
+      - name: 5. Search the build for keys, .env and full company data
+        run: python installer/scan_secrets.py dist
+
+      - name: 6. Attach the installer to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PriceChangeExplainer-Setup-${{ env.VERSION }}.exe

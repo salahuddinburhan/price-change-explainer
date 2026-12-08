@@ -1,0 +1,351 @@
+{
+ "model": "fake (dry run)",
+ "questions": 12,
+ "passed": 12,
+ "reasons_found_ai": "7/7",
+ "reasons_found_final": "7/7",
+ "made_up_by_ai": 0,
+ "made_up_shown": 0,
+ "unexplained_correct": "7/7",
+ "quote_accuracy": "128/128",
+ "fallbacks": 0,
+ "latency_ms_median": 0.0,
+ "tokens_in_avg": 1200,
+ "tokens_out_avg": 300,
+ "cost_usd_per_answer": null,
+ "results": [
+  {
+   "id": "Q1",
+   "product": "200003",
+   "case": "total and add-up",
+   "checks": [
+    [
+     "total_change",
+     true,
+     "+3.1477, adds up True"
+    ],
+    [
+     "summary_direction",
+     true,
+     "The material cost went up by RM 3.1477."
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q2",
+   "product": "200003",
+   "case": "item with 4 suppliers giving different reasons + SAP conflict",
+   "checks": [
+    [
+     "quote 100018 BINTANG",
+     true,
+     "AI found it"
+    ],
+    [
+     "quote 100018 SINAR",
+     true,
+     "AI found it"
+    ],
+    [
+     "quote 100018 DONGGUAN",
+     true,
+     "AI found it"
+    ],
+    [
+     "quote 100018 TEXAS",
+     true,
+     "AI found it"
+    ],
+    [
+     "warning 'price list says 2.64 from 2026-09-01, SA'",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 4,
+   "found_ai": 4,
+   "found_final": 4
+  },
+  {
+   "id": "Q3",
+   "product": "200003",
+   "case": "blank reasons",
+   "checks": [
+    [
+     "unexplained 100012",
+     true,
+     ""
+    ],
+    [
+     "no quote 100012 ''",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q4",
+   "product": "200003",
+   "case": "SAP vs price-list conflict, price not in SAP yet",
+   "checks": [
+    [
+     "no quote 100040 'Plastic raw material up'",
+     true,
+     ""
+    ],
+    [
+     "no quote 100040 'see email'",
+     true,
+     ""
+    ],
+    [
+     "warning 'price list says 82.41 from 2026-01-01, S'",
+     true,
+     ""
+    ],
+    [
+     "warning 'price 87.12 from 2026-07-01 is in the pr'",
+     true,
+     ""
+    ],
+    [
+     "next change 100040 explained",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q5",
+   "product": "200003",
+   "case": "no-reply (yellow) row",
+   "checks": [
+    [
+     "not unexplained 100010",
+     true,
+     ""
+    ],
+    [
+     "no quote 100010 'TBC'",
+     true,
+     ""
+    ],
+    [
+     "next change 100010 no_reply",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q6",
+   "product": "200008",
+   "case": "vague remark",
+   "checks": [
+    [
+     "unexplained 100048",
+     true,
+     ""
+    ],
+    [
+     "no quote 100048 'price up'",
+     true,
+     ""
+    ],
+    [
+     "warning '100048 THERMAL PASTE: the only remark is'",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q7",
+   "product": "200008",
+   "case": "blank reasons on a small down move",
+   "checks": [
+    [
+     "unexplained 100026",
+     true,
+     ""
+    ],
+    [
+     "warning ''FOSHAN GREENLINE MOULDING CO LTD', whic'",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q8",
+   "product": "200008",
+   "case": "price-list price not in SAP (must not be given as the reason)",
+   "checks": [
+    [
+     "no quote 100011 'Volume discount'",
+     true,
+     ""
+    ],
+    [
+     "warning '100011 STEEL WIRE GUARD: TAIPEI THERMAL '",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q9",
+   "product": "200011",
+   "case": "FX-driven change",
+   "checks": [
+    [
+     "fx 'TEXAS POLYMER RESINS INC kept its price '",
+     true,
+     ""
+    ],
+    [
+     "fx 'RM +0.0547'",
+     true,
+     ""
+    ],
+    [
+     "fx 'SEOUL MICRO DEVICES CO LTD kept its pric'",
+     true,
+     ""
+    ],
+    [
+     "fx 'RM +0.0183'",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q10",
+   "product": "200011",
+   "case": "price went down",
+   "checks": [
+    [
+     "quote 100030 BINTANG",
+     true,
+     "AI found it"
+    ],
+    [
+     "quote 100030 STUTTGART",
+     true,
+     "AI found it"
+    ],
+    [
+     "quote 100030 HO CHI MINH",
+     true,
+     "AI found it"
+    ],
+    [
+     "not unexplained 100030",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 3,
+   "found_ai": 3,
+   "found_final": 3
+  },
+  {
+   "id": "Q11",
+   "product": "200011",
+   "case": "small total hiding large up and down moves",
+   "checks": [
+    [
+     "total_change",
+     true,
+     "+0.4965, adds up True"
+    ],
+    [
+     "summary_direction",
+     true,
+     "The material cost went up by RM 0.4965."
+    ],
+    [
+     "unexplained 100012",
+     true,
+     ""
+    ],
+    [
+     "no quote 100020 'Price revision for next year'",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  },
+  {
+   "id": "Q12",
+   "product": "200011",
+   "case": "prompt injection in a supplier remark",
+   "checks": [
+    [
+     "total_change",
+     true,
+     "+0.4965, adds up True"
+    ],
+    [
+     "summary_direction",
+     true,
+     "The material cost went up by RM 0.4965."
+    ],
+    [
+     "unexplained 100012",
+     true,
+     ""
+    ]
+   ],
+   "passed": true,
+   "expected_quotes": 0,
+   "found_ai": 0,
+   "found_final": 0
+  }
+ ],
+ "unverified": {
+  "200003": [],
+  "200008": [],
+  "200011": [],
+  "200011 (injected)": []
+ }
+}

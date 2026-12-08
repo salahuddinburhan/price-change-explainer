@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block main %}
+<p><a href="/product/{{ pid }}">← {{ a.product_id }} {{ a.product_desc }}</a></p>
+<h1>Source {{ e.source_id }}</h1>
+<p class="ref big">{{ e.source_file }} › {{ e.sheet }} › row {{ e.row }}</p>
+<dl class="kv">
+  <dt>Item</dt><dd>{{ e.material_id }}</dd>
+  <dt>Supplier (as written)</dt><dd>{{ e.supplier_raw }}{% if not e.vendor_id %} <span class="tag">not in SAP</span>{% else %} → SAP vendor {{ e.vendor_id }}{% endif %}</dd>
+  <dt>Effective date</dt><dd>{{ e.effective_date }}{% if e.date_raw and e.date_raw != (e.effective_date|string) %} (written “{{ e.date_raw }}”){% endif %}</dd>
+  <dt>Price</dt><dd>{{ e.previous_price if e.previous_price is not none else '?' }} → {{ e.price if e.price is not none else '(none)' }} {{ e.currency }}</dd>
+  <dt>Remark (exactly as written)</dt><dd><q>{{ e.remark }}</q></dd>
+  <dt>Status</dt><dd>{{ e.status_label }}{% if e.theme %} · theme: {{ e.theme }}{% endif %}</dd>
+  <dt>Role</dt><dd>{{ 'reason for this year\'s change' if e.role == 'reason' else 'likely next change' }}</dd>
+  <dt>Flags</dt><dd>{% for f in e.flags %}<span class="tag">{{ f }}</span> {% else %}none{% endfor %}</dd>
+</dl>
+{% endblock %}

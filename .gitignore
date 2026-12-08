@@ -1,0 +1,42 @@
+# secrets
+.env
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# node (kept for parity with SUBMISSION.md section 2)
+node_modules/
+.nuxt/
+.output/
+.data/
+# build artefacts
+build/
+dist/
+*.exe
+*.sqlite
+*.db
+# company data is never committed
+exports/
+company_files/
+data/
+!src/pce/data/
+src/pce/data/*
+!src/pce/data/supplier_aliases.csv
+!src/pce/data/__init__.py
+.env.*
+!.env.example
+*.key
+backups/
+legacy-sap-image.tar
+
+# the fictional sample cut ships with the app (make_sample.py)
+!sample_data/exports/
+!sample_data/company_files/
+
+# Full-course investigation outputs can be regenerated locally.
+docs/phase1/*.csv
+docs/phase1/*.xlsx
+.DS_Store
+settings.json
+*.sqlite-*

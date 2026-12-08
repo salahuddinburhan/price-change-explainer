@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Data issues ({{ total }})</h1>
+<p class="lead">Everything the cleaning step noticed. Nothing is dropped: each row is kept and flagged.</p>
+<form class="filters" method="get">
+  <select name="severity"><option value="">All severities</option>{% for s in ['error','warning','info'] %}<option{% if s == severity %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="code"><option value="">All problems</option>{% for c, n in codes.items() %}<option value="{{ c }}"{% if c == code %} selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}</select>
+  <button type="submit">Filter</button>
+</form>
+<table class="issues">
+  <thead><tr><th>Severity</th><th>Problem</th><th>File › sheet › row</th><th>Item</th><th>What</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr class="{{ r.severity }}"><td>{{ r.severity }}</td><td>{{ r.code }}</td>
+      <td>{{ r.source_file }}{% if r.sheet %} › {{ r.sheet }}{% endif %}{% if r.row %} › row {{ r.row }}{% endif %}</td>
+      <td>{{ r.material_id }}</td><td>{{ r.message }}</td></tr>
+  {% else %}<tr><td colspan="5">No issues.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

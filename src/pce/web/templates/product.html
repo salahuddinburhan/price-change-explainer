@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ a.product_id }} {{ a.product_desc }}{% endblock %}
+{% block main %}
+<form class="pick small" action="/go" method="get">
+  <select name="pid">{% for p in products %}<option value="{{ p.product_id }}"{% if p.product_id == pid %} selected{% endif %}{% if not p.has_old_bom %} disabled{% endif %}>{{ p.product_id }} {{ p.product_desc }}</option>{% endfor %}</select>
+  <button type="submit">Explain</button>
+</form>
+
+<section class="headline">
+  <h1>{{ a.product_id }} {{ a.product_desc }}</h1>
+  <p class="big">RM {{ a.old_total|money }} → RM {{ a.new_total|money }}
+    <span class="{{ 'up' if a.change > 0 else 'down' if a.change < 0 else '' }}">{{ a.change|money(4, true) }} ({{ a.pct|pct(2) }})</span></p>
+  <p class="muted">Material cost per unit, FY2025 costing ({{ a.old_costing_date }}) vs SAP costing today ({{ a.costing_date }}). Labour and overhead are fixed percentages of material.</p>
+  <p class="checks">
+    {% if a.adds_up %}<span class="ok">✓ The item contributions add up to the total change.</span>{% else %}<span class="bad">✗ The item contributions add up to {{ a.contributions_sum|money(4, true) }}, not {{ a.change|money(4, true) }}.</span>{% endif %}
+    {% if a.cost_check.ok %}<span class="ok">✓ Our cost matches SAP's costed BOM on all {{ a.cost_check.lines }} lines.</span>{% else %}<span class="bad">✗ Our cost differs from SAP on {{ a.cost_check.lines - a.cost_check.unit_ok }} line(s).</span>{% endif %}
+  </p>
+</section>
+
+<section>
+  <h2>Which items changed</h2>
+  <table class="contrib">
+    <thead><tr><th></th><th>Item</th><th>Description</th><th class="num">Qty</th><th class="num">Old unit cost</th><th class="num">New unit cost</th><th class="num">Contribution (RM)</th><th class="num">% of change</th><th>Reason</th></tr></thead>
+    <tbody>
+    {% for i in items %}{% set c = i.change %}
+      <tr class="{{ c.status }}">
+        <td class="arrow">{{ i.arrow }}</td>
+        <td>{{ c.material_id }}</td>
+        <td>{{ c.description }}{% for f in c.flags %} <span class="tag">{{ f }}</span>{% endfor %}
+          {% if i.vendor_changes %}<details class="split"><summary>{{ i.vendor_changes|length }} supplier(s)</summary>
+          <table class="inner"><thead><tr><th>Supplier</th><th class="num">Price old → new</th><th class="num">FX old → new</th><th class="num">Share (RM)</th><th class="num">Own price</th><th class="num">Exchange rate</th></tr></thead><tbody>
+          {% for v in i.vendor_changes %}{% set sname = (i.suppliers|selectattr('vendor_id', 'equalto', v.vendor_id)|map(attribute='vendor_name')|first) or v.vendor_id %}
+            <tr><td>{{ sname }}{% if v.status != 'both' %} <span class="tag">{{ v.status }}</span>{% endif %}</td>
+              <td class="num">{{ v.currency }} {{ v.old_price if v.old_price is not none else '–' }} → {{ v.new_price if v.new_price is not none else '–' }}{% if v.per and v.per != 1 %} /{{ v.per }}{% endif %}</td>
+              <td class="num">{% if v.currency != 'MYR' %}{{ v.old_fx }} → {{ v.new_fx }}{% endif %}</td>
+              <td class="num">{{ v.contribution|money(4, true) }}</td>
+              <td class="num">{{ v.price_effect|money(4, true) }}</td>
+              <td class="num">{% if v.currency != 'MYR' %}{{ v.fx_effect|money(4, true) }}{% endif %}</td></tr>
+          {% endfor %}</tbody></table></details>{% endif %}</td>
+        <td class="num">{{ c.qty_new if c.qty_new is not none else c.qty_old }}{% if c.qty_old is not none and c.qty_new is not none and c.qty_old != c.qty_new %} (was {{ c.qty_old }}){% endif %}</td>
+        <td class="num">{{ c.unit_old|money(5) }}</td>
+        <td class="num">{{ c.unit_new|money(5) }}</td>
+        <td class="num">{{ c.contribution|money(4, true) }}</td>
+        <td class="num">{{ c.pct_of_total_change|pct }}</td>
+        <td><span class="status {{ i.reason_status }}">{{ {'unexplained': 'no reason recorded', 'fx_only': 'exchange rate only'}.get(i.reason_status, i.reason_status) }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td></td><td colspan="5">Total change</td><td class="num">{{ a.change|money(4, true) }}</td><td class="num">100%</td><td></td></tr></tfoot>
+  </table>
+  {% set special = items|selectattr('change.status', 'in', ['added', 'removed'])|list %}
+  {% if special %}<p><strong>Added or removed items:</strong> {% for i in special %}{{ i.change.material_id }} {{ i.change.description }} ({{ i.change.status }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section id="answer" data-src="/product/{{ pid }}/answer" aria-live="polite">
+  <h2>Why it changed</h2>
+  <p class="muted loading">Preparing the explanation{% if has_key %} with {{ settings.llm_model }}{% endif %}… The table above is already final.</p>
+  <noscript><p><a href="/product/{{ pid }}/answer">Show the explanation</a></p></noscript>
+</section>
+
+{% if a.next_changes %}
+<section>
+  <h2>Likely next change</h2>
+  <p class="muted">Quotes dated after the costing date ({{ a.costing_date }}), and price-list prices SAP does not have yet. Not part of today's cost.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Supplier</th><th>From</th><th class="num">Price</th><th>Remark</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for i, e in a.next_changes %}
+      <tr><td>{{ i.change.material_id }} {{ i.change.description }}</td><td>{{ e.supplier_raw }}{% if 'sap-missing-in-sap' in e.flags %} <span class="tag">not in SAP yet</span>{% endif %}</td><td>{{ e.effective_date }}</td>
+          <td class="num">{{ e.price if e.price is not none else '' }} {{ e.currency }}</td>
+          <td>{% if e.usable %}“{{ e.remark }}”{% else %}<em>{{ e.status_label }}</em>{% if e.remark %} (source: “{{ e.remark }}”){% endif %}{% endif %}</td>
+          <td><a class="src" href="/source/{{ pid }}/{{ e.source_id }}" title="{{ e.ref }}">📄 {{ e.source_id }}</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

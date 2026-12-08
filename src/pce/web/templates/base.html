@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block title %}Price Change Explainer{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Price Change Explainer</a>
+  <nav>
+    <a href="/">Products</a>
+    <a href="/issues">Data issues</a>
+    <a href="/check-file">Check a file</a>
+    <a href="/settings">Settings</a>
+  </nav>
+</header>
+{% if key_rejected %}
+<div class="banner warn">The AI key was rejected. Answers are shown without AI until you <a href="/setup">enter a new key</a>.</div>
+{% endif %}
+<main>{% block main %}{% endblock %}</main>
+<footer>Runs only on this computer. Data is read from your folders and never changed. Prompt {{ prompt_version }}.</footer>
+</body>
+</html>
